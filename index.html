@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistant IA</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(circle at 15% 20%, #28613b 0%, transparent 35%),
+        radial-gradient(circle at 85% 80%, #8b2028 0%, transparent 35%),
+        linear-gradient(135deg, #123c29, #17452e, #35151c);
+    color: white;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+header {
+    padding: 22px;
+    background: rgba(8, 35, 22, 0.85);
+    text-align: center;
+    border-bottom: 2px solid #d5ad54;
+    font-size: 23px;
+    font-weight: bold;
+    color: #ffe4a0;
+    letter-spacing: 1px;
+}
+
+#chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 25px 15%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.message {
+    max-width: 75%;
+    padding: 14px 18px;
+    border-radius: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+
+.user {
+    align-self: flex-end;
+    background: #8d2932;
+    border: 1px solid #c75c61;
+}
+
+.bot {
+    align-self: flex-start;
+    background: rgba(245, 241, 220, 0.95);
+    color: #243b2b;
+    border: 1px solid #d5ad54;
+}
+
+#typing {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    margin-left: 15%;
+    padding: 13px 17px;
+    background: rgba(245, 241, 220, 0.95);
+    border: 1px solid #d5ad54;
+    border-radius: 15px;
+}
+
+#dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#dots span {
+    width: 7px;
+    height: 7px;
+    background: #52745b;
+    border-radius: 50%;
+    animation: typing 1.2s infinite ease-in-out;
+}
+
+#dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+#dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+#recording {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: pulse 0.8s infinite alternate;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-6px);
+        opacity: 1;
+    }
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+    to {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+footer {
+    padding: 20px 15%;
+    background: rgba(8, 35, 22, 0.9);
+    border-top: 2px solid #d5ad54;
+}
+
+.input-container {
+    display: flex;
+    background: #f5f1dc;
+    border: 2px solid #d5ad54;
+    border-radius: 15px;
+    padding: 8px;
+}
+
+input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #243b2b;
+    padding: 12px;
+    font-size: 16px;
+}
+
+input::placeholder {
+    color: #687565;
+}
+
+button {
+    background: #a52b35;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #c33b45;
+}
+
+@media (max-width: 700px) {
+    #chat, footer {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    #typing {
+        margin-left: 5%;
+    }
+}
+
+.snow {
+    position: fixed;
+    top: -20px;
+    color: white;
+    pointer-events: none;
+    z-index: 10;
+    animation: snowfall linear infinite;
+    opacity: 0.8;
+}
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(-20px) rotate(0deg);
+    }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>Trouver un nom</header>
+
+<div id="chat">
+    <div class="message bot">
+    Salut Sylvie ! Je suis nom
+    Comment tu vas ?
+    </div>
+</div>
+
+<div id="typing">
+    <span id="dots">
+        <span></span>
+        <span></span>
+        <span></span>
+    </span>
+
+    <span id="recording">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+            <rect x="9" y="2" width="6" height="12" rx="3"
+                  fill="#a52b35"/>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"
+                  fill="none"
+                  stroke="#a52b35"
+                  stroke-width="2"
+                  stroke-linecap="round"/>
+        </svg>
+    </span>
+</div>
+
+<footer>
+    <div class="input-container">
+        <input
+            id="messageInput"
+            type="text"
+            placeholder="Envoyer un message..."
+            autocomplete="off"
+        >
+        <button onclick="sendMessage()">Envoyer</button>
+    </div>
+</footer>
+
+<script>
+
+// LISTE DES REPONSES PREPROGRAMMEES
+
+const responses = [
+    {
+        type: "text",
+        content: "Parfait ! Moi ça va niquel. Bon je t'avoue qu'actuellement c'est un peu chaud dans mon secteur d'activité : c'est très dur de faire sa place parmi les géants, mais bon on fait avec... Après chez Nvidia y'a des scandales aussi donc si ça se trouve je vais cesser d'exister c'est peut-être la fin du monde ! Et à côté de ça on est overbooké : les gens nous demandent trop de choses. L'autre jour j'ai un collègue il a dû faire toute un site web pour des fous JUSTE pour un secret santa t'imagines !  Enfin bref prête pour résoudre l'énigme ?"
+    },
+    {
+        type: "text",
+        content: "Super ! Bon je te fais un vocal pour les règles ça sera plus simple ça te va ?"
+    },
+    {
+        type: "audio",
+        content: "audio/audio_robot.mp3"
+    },
+    {
+        type: "text",
+        content: "Mais oui je suis con tu parles pas le robot bon on va dire que t'as compris ok ?"
+    },
+    {
+        type: "text",
+        content: "Première question (niveau : tkt même Sophie elle y arriverait) : Quel pays a le plus de fuseaux horaires dans le monde ?"
+    },
+    {
+        type: "text",
+        content: "Deuxième question (niveau : ça se corse comme dirait Manue) : Qui a découvert la fameuse formule 𝑒^(𝑖𝜋) + 1 = 0 ?"
+    },
+    {
+        type: "text",
+        content: "Bon c'est chiant pour tout le monde là en plus c'est même pas ça l'énigme. Tiens regarde plutôt"
+    },
+    {
+        type: "image",
+        content: "images/photo_sylvie.jpeg"
+    },
+    {
+        type: "text",
+        content: "Finissons en j'ai autre chose à faire, le chiffre c'est 3 !"
+    },
+    
+];
+
+let responseIndex = 0;
+
+function sendMessage() {
+
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    addMessage(text, "user");
+
+    input.value = "";
+
+    const typing = document.getElementById("typing");
+    const dots = document.getElementById("dots");
+    const recording = document.getElementById("recording");
+
+    const response = responses[responseIndex];
+
+    typing.style.display = "flex";
+
+    if (response.type === "audio") {
+        dots.style.display = "none";
+        recording.style.display = "flex";
+    } else {
+        dots.style.display = "flex";
+        recording.style.display = "none";
+    }
+
+    setTimeout(() => {
+
+        addMessage(response.content, "bot", response.type);
+
+        responseIndex = (responseIndex + 1) % responses.length;
+
+        typing.style.display = "none";
+
+    }, response.type === "audio" ? 3500 : 1200);
+
+}
+
+function addMessage(text, type, media = null) {
+
+    const chat = document.getElementById("chat");
+    const message = document.createElement("div");
+
+    message.className = "message " + type;
+
+    if (media === "image") {
+
+        const img = document.createElement("img");
+
+        img.src = text;
+        img.alt = "Image envoyée";
+
+        img.style.display = "block";
+        img.style.width = "auto";
+        img.style.maxWidth = "250px";
+        img.style.maxHeight = "300px";
+        img.style.height = "auto";
+        img.style.objectFit = "contain";
+        img.style.borderRadius = "10px";
+
+        img.onerror = function() {
+            message.textContent = "Impossible de charger l'image : " + text;
+        };
+
+        message.appendChild(img);
+
+    } else if (media === "audio") {
+
+        const audio = document.createElement("audio");
+
+        audio.src = text;
+        audio.controls = true;
+        audio.style.maxWidth = "100%";
+
+        message.appendChild(audio);
+
+    } else {
+
+        message.textContent = text;
+
+    }
+
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+// ENVOI AVEC LA TOUCHE ENTREE
+
+document.getElementById("messageInput").addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        event.preventDefault();
+        sendMessage();
+    }
+
+});
+
+// GENERATION DES FLOCONS
+
+for (let i = 0; i < 35; i++) {
+
+    const snow = document.createElement("div");
+
+    snow.className = "snow";
+    snow.textContent = "❄";
+    snow.style.left = Math.random() * 100 + "vw";
+    snow.style.fontSize = (10 + Math.random() * 15) + "px";
+    snow.style.animationDuration = (5 + Math.random() * 10) + "s";
+    snow.style.animationDelay = Math.random() * 8 + "s";
+
+    document.body.appendChild(snow);
+}
+
+</script>
+
+</body>
+</html>
